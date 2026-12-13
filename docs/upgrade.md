@@ -103,4 +103,68 @@ v2.5 also updates the Elasticsearch index template so free-form text that looks
 like a date is no longer mapped as a date field. It applies to each new daily
 `stingar-YYYY-MM-DD` index, so it takes effect from the day after the upgrade.
 
+### Add the Docker socket proxy and API hardening (v2.5 and later)
+
+The v2.5 API server no longer mounts the host Docker socket. It reaches a
+filtered `docker-socket-proxy` service instead, which allows only the
+operations needed for version checks and updates. In `docker-compose.yml`, add
+the `docker-socket-proxy` service and update `stingarapi` as shown in the
+[docker-compose.yml reference](dockercompose.md):
+
+- remove the `/var/run/docker.sock:/var/run/docker.sock` volume line
+- add `DOCKER_HOST: "tcp://docker-socket-proxy:2375"` under `environment`
+- add the `cap_drop`, `cap_add` and `security_opt` settings
+
+The API now runs as an unprivileged `stingar` user. At startup it takes
+ownership of `storage/db`, `stingar.env` and `docker-compose.yml`, so after the
+upgrade those host files belong to the container's `stingar` user; edit them
+with `sudo`. Keep the `cap_add` list: without `CHOWN` the API cannot write a
+data directory created by an earlier, root-based version and exits with a
+"/srv/db is not writable" error.
+
+### Add the mellis feed engine (v2.5 and later)
+
+Add the `mellis` service and the `mellis_data` volume from the
+[docker-compose.yml reference](dockercompose.md), then add these lines to
+`stingar.env`:
+
+```
+MELLIS_HOST=http://mellis:8100
+THREAT_FEEDS_ENABLED=false
+MELLIS_INGEST_ENABLED=true
+HONEYPOT_ES_EXTRACT_ENABLED=false
+FLUENTD_CIF_ENABLED=false
+```
+
+If you share indicators with a CIF server (`CIF_ENABLED=true`), mellis now sends
+them; `FLUENTD_CIF_ENABLED=false` keeps the older Fluentd output from sending
+them a second time. In `nginx.conf`, add the mellis routes after the
+`location /api/v2` block:
+
+```
+location ~ ^/api/v2/(feeds|indicators|safelist|never-share|overlap|output-feeds|stats) {
+    proxy_pass http://mellis:8100;
+}
+location /feeds/ {
+    proxy_pass http://mellis:9000/;
+}
+```
+
+Scripts that call the mellis API with `?api_key=` must send the key in the
+`Authorization: STINGAR-TOKEN <key>` header for create, update and delete
+requests from v2.5. Read-only feed downloads (GET) can still use `?api_key=`.
+
+### First-run setup token (new installs, v2.5 and later)
+
+On a new install, setting the initial admin password requires a one-time setup
+token, which the API writes to its data directory. Read it on the server and
+enter it on the first-run setup page:
+
+```
+./scripts/compose.sh exec stingarapi cat /srv/db/setup_token
+```
+
+The token is removed once the admin password is set. Upgrades with an existing
+admin password do not need it. Existing users are given the `admin` role.
+
 See [docker-compose.yml reference](dockercompose.md) for the latest example.

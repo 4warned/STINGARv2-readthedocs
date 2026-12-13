@@ -61,11 +61,65 @@ services:
     volumes:
       - fluentd_logs:/var/log/stingar # v2.5+: event buffers and rejected events; must persist
       #- ./fluent.conf:/fluentd/etc/fluent.conf
-      
+
+  mellis: # v2.5+: feed engine (Threat Feeds, honeypot IOC ingest, /feeds/ files)
+    image: 4warned/mellis:latest
+    env_file:
+      - stingar.env
+    environment:
+      MELLIS_PORT: "8100"
+      MELLIS_DB: "/data/mellis.db"
+      MELLIS_LEGACY_PORT: "9000"
+      MELLIS_LEGACY_DIR: "/data/feeds"
+      ELASTICSEARCH_HOST: "elasticsearch"
+      ELASTICSEARCH_PORT: "9200"
+    volumes:
+      - mellis_data:/data:z
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  docker-socket-proxy: # v2.5+: filtered Docker API for the API server; not published
+    image: tecnativa/docker-socket-proxy:0.3.0
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      IMAGES: "1"
+      INFO: "0"
+      NETWORKS: "0"
+      VOLUMES: "0"
+      SERVICES: "0"
+      TASKS: "0"
+      NODES: "0"
+      SWARM: "0"
+      SECRETS: "0"
+      CONFIGS: "0"
+      PLUGINS: "0"
+      SYSTEM: "0"
+      EXEC: "0"
+      BUILD: "0"
+      COMMIT: "0"
+      POST: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
   stingarapi:
     image: 4warned/stingar-api:latest
     env_file:
       - stingar.env
+    environment:
+      DOCKER_HOST: "tcp://docker-socket-proxy:2375" # v2.5+: replaces the docker.sock mount
+    # v2.5+: starts as root only to take ownership of its writable paths, then
+    # runs as the unprivileged "stingar" user.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_READ_SEARCH
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - ./storage/db:/srv/db:z
       - ./stingar.env:/app/stingar.env:rw
@@ -74,6 +128,8 @@ services:
     depends_on:
       elasticsearch:
         condition: service_healthy
+      docker-socket-proxy:
+        condition: service_started
 
   stingarui:
     image: 4warned/stingar-ui:latest
@@ -113,6 +169,9 @@ volumes:
   elastic_data:
   honeypot_templates: 
   fluentd_logs:
+  mellis_data:
 ```
+
+Fluentd port `24224` stays published because remote honeypots forward events to it. It is an unauthenticated intake, so restrict it to your honeypot sensor addresses with a host firewall or cloud security group.
 
 From v2.5, Fluentd buffers events for Elasticsearch on disk in `/var/log/stingar/buffer/` and keeps events Elasticsearch rejects in `/var/log/stingar/es-rejected/`. The `fluentd_logs` volume keeps both across container recreates. If you bind-mount a host directory there instead (for example `./stingar-logs` for local file logging), it must be owned by uid/gid `999` (`sudo chown 999:999 ./stingar-logs`), or Fluentd will not start. See [Upgrading STINGAR](upgrade.md).
