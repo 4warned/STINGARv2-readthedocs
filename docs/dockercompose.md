@@ -58,8 +58,8 @@ services:
     depends_on:
       elasticsearch:
         condition: service_healthy
-    #volumes:
-      #- ./stingar-logs:/var/log/stingar
+    volumes:
+      - fluentd_logs:/var/log/stingar # v2.5+: event buffers and rejected events; must persist
       #- ./fluent.conf:/fluentd/etc/fluent.conf
       
   stingarapi:
@@ -112,4 +112,7 @@ volumes:
   credentials:
   elastic_data:
   honeypot_templates: 
+  fluentd_logs:
 ```
+
+From v2.5, Fluentd buffers events for Elasticsearch on disk in `/var/log/stingar/buffer/` and keeps events Elasticsearch rejects in `/var/log/stingar/es-rejected/`. The `fluentd_logs` volume keeps both across container recreates. If you bind-mount a host directory there instead (for example `./stingar-logs` for local file logging), it must be owned by uid/gid `999` (`sudo chown 999:999 ./stingar-logs`), or Fluentd will not start. See [Upgrading STINGAR](upgrade.md).
