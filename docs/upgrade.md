@@ -62,4 +62,45 @@ docker compose exec web nginx -s reload
 Quickstart installs already ship this hardened `nginx.conf.template`; only
 deployments using a customized `nginx.conf` need this manual step.
 
+### Persist the Fluentd log directory (v2.5 and later)
+
+From v2.5, Fluentd buffers events for Elasticsearch on disk in
+`/var/log/stingar/buffer/` (retried for up to 24 hours during an Elasticsearch
+outage) and keeps events Elasticsearch rejects in
+`/var/log/stingar/es-rejected/`. That directory must be on a persistent volume,
+or buffered events are lost when the Fluentd container is recreated. Pulling new
+images does not change `docker-compose.yml`, so add the volume to the `fluentd`
+service yourself:
+
+```
+  fluentd:
+    volumes:
+      - fluentd_logs:/var/log/stingar
+
+volumes:
+  fluentd_logs:
+```
+
+If you already bind-mount a host directory to `/var/log/stingar` (for example
+`./stingar-logs` for local file logging), keep it but make it writable by the
+Fluentd container user (uid/gid `999`) before starting v2.5. Fluentd will not
+start if it cannot create its buffer there:
+
+```
+sudo chown -R 999:999 ./stingar-logs
+```
+
+On Podman admin servers, add the `U` mount option instead (for example
+`./stingar-logs:/var/log/stingar:z,U`).
+
+Then recreate Fluentd:
+
+```
+./scripts/compose.sh up -d --force-recreate fluentd
+```
+
+v2.5 also updates the Elasticsearch index template so free-form text that looks
+like a date is no longer mapped as a date field. It applies to each new daily
+`stingar-YYYY-MM-DD` index, so it takes effect from the day after the upgrade.
+
 See [docker-compose.yml reference](dockercompose.md) for the latest example.
