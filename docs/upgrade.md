@@ -130,7 +130,7 @@ Add the `mellis` service and the `mellis_data` volume from the
 
 ```
 MELLIS_HOST=http://mellis:8100
-THREAT_FEEDS_ENABLED=false
+THREAT_FEEDS_ENABLED=true
 MELLIS_INGEST_ENABLED=true
 HONEYPOT_ES_EXTRACT_ENABLED=false
 FLUENTD_CIF_ENABLED=false
