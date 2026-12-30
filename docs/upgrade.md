@@ -154,6 +154,38 @@ Scripts that call the mellis API with `?api_key=` must send the key in the
 `Authorization: STINGAR-TOKEN <key>` header for create, update and delete
 requests from v2.5. Read-only feed downloads (GET) can still use `?api_key=`.
 
+### Add the STIX/TAXII server (v2.5 and later)
+
+mellis includes a STIX/TAXII 2.1 server that is on by default. To let SIEM and
+threat intelligence tools reach it, add this line to `nginx.conf` inside the
+`http` block, before the first `server` block:
+
+```
+limit_req_zone $binary_remote_addr zone=taxii_poll:10m rate=5r/s;
+```
+
+Then add this route after the `location /feeds/` block:
+
+```
+location /taxii/taxii2/ {
+    limit_req zone=taxii_poll burst=100 nodelay;
+    limit_req_status 429;
+    proxy_pass http://mellis:8090/taxii2/;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Forwarded-Host  $http_host;
+    proxy_set_header X-Forwarded-For   $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Do not publish port 8090 or add a route to `/internal/` on mellis. Restart nginx,
+then create a poll key for each client under TAXII Feeds, API Keys. Clients
+connect to `https://<your-server>/taxii/taxii2/`.
+
+If clients reach the server under a different name than the one nginx sees, set
+`STINGAR_TAXII_PUBLIC_URL=https://<public-name>/taxii` in `stingar.env`. To turn
+the server off, set `STINGAR_TAXII_ENABLED=false`.
+
 ### First-run setup token (new installs, v2.5 and later)
 
 On a new install, setting the initial admin password requires a one-time setup
