@@ -112,22 +112,14 @@ A sample script session is shown below (Input values for a default configuration
   <div class="quickStartOutput">Please enter the URL for the remote Syslog server:</div>
   <br>
  
-  <span class="quickStartOutput">Do you wish to enable logging to a remote CIFv3 server? (y/n): [n] </span><span class="userInput">[Return]</span>
+  <span class="quickStartOutput">Do you wish to connect to the STINGAR shared feed (CIF)? (y/n): [n] </span><span class="userInput">[Return]</span>
 
-  <div class="quickStartOutput"><b>If you don't know what a CIF server is, or don't have one available, answer n or hit enter.</b></div>
+  <div class="quickStartOutput">Answer y if Forewarned gave you a token and an address for the shared feed. Otherwise answer n or hit enter. You can add them later in Settings.</div>
 
-  <div class="quickStartOutput">If you have a CIF server you wish indicators (IP, hash, url) from your honeypots to be submitted to (such as the STINGAR project, answer y to this question.</div>
+  <b>If you answer y to this question, you will be presented with two follow-up questions:</b>
 
-  <b>If you answer y to this last question, you will be presented with three follow-up questions:</b>
-
-  <div class="quickStartOutput"><b>Configuring for Collective Intelligence Framework (CIF)</b></div>
-
-  <div class="quickStartOutput">Please enter the URL for the remote CIF server:</div>
-  <div class="quickStartOutput">Please enter the API token for the remote CIF server:</div>
-  <div class="quickStartOutput"> This token must have write privileges to the remote CIF instance.</div>
-  <div class="quickStartOutput">Please enter a name you wish to be associated with your organization: </div>
-
-  <div class="quickStartOutput">For more information about CIF and its configuration, please refer to our [CIF documentation](https://csirtgadgets.com/collective-intelligence-framework/).</div>
+  <div class="quickStartOutput">Please enter the URL of the shared feed server:</div>
+  <div class="quickStartOutput">Please enter your CIF token:</div>
 </div>
 
 # QuickStart Script Results

@@ -136,19 +136,33 @@ HONEYPOT_ES_EXTRACT_ENABLED=false
 FLUENTD_CIF_ENABLED=false
 ```
 
-If you share indicators with a CIF server (`CIF_ENABLED=true`), mellis now sends
-them; `FLUENTD_CIF_ENABLED=false` keeps the older Fluentd output from sending
-them a second time. In `nginx.conf`, add the mellis routes after the
+If you use the STINGAR shared feed, keep `CIF_TOKEN` and `CIF_HOST`, and delete
+`CIF_ENABLED`, `CIF_PROVIDER`, `CIF_CONFIDENCE`, `CIF_TAGS`, `CIF_GROUP`, and any
+setting that starts with `STINGAR_CIF_`. While `CIF_ENABLED=false` is present,
+uploads stay paused. mellis now does the sharing, and `FLUENTD_CIF_ENABLED=false`
+keeps the older Fluentd output from sending everything a second time.
+
+In `nginx.conf`, add the mellis routes after the
 `location /api/v2` block:
 
 ```
 location ~ ^/api/v2/(feeds|indicators|safelist|never-share|overlap|output-feeds|stats) {
     proxy_pass http://mellis:8100;
 }
+location = /api/v2/indicators {
+    # Scripts written for v2.4 send an api-key header
+    if ($http_api_key) {
+        proxy_pass http://stingarapi:8000;
+    }
+    proxy_pass http://mellis:8100;
+}
 location /feeds/ {
     proxy_pass http://mellis:9000/;
 }
 ```
+
+The `location = /api/v2/indicators` block keeps scripts written for v2.4 working.
+Without it, they fail with a 401 error.
 
 Scripts that call the mellis API with `?api_key=` must send the key in the
 `Authorization: STINGAR-TOKEN <key>` header for create, update and delete

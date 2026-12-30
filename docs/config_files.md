@@ -42,7 +42,7 @@ This file is divided into the following sections.
 
 <h5>Fluentd ENV variables</h5>
 
-[Fluentd](https://www.fluentd.org/architecture) is a data collector that transfers attack event information to your elasticsearch repository and optionally the STINGAR CIF where it is aggregated with data from other organizations and made available to the STINGAR community. Fluentd needs to be configured to let STINGAR know where to pickup & deliver honeypot event transactions.
+[Fluentd](https://www.fluentd.org/architecture) is a data collector that transfers attack event information to your elasticsearch repository and to mellis, which can share indicators with the STINGAR community. Fluentd needs to be configured to let STINGAR know where to pickup & deliver honeypot event transactions.
 
 | Env Var Name | Value | Description |
 | ------------ | ------------- | ------------ |
@@ -83,17 +83,15 @@ Stingar can be configured to export all honeypot indicator data to a local file 
 | FILE_ENABLED | false | Set to true to enable local file logging service |
 
 
-<h5>CIF ENV variables</h5>
+<h5>STINGAR shared feed</h5>
+
+Set both values to upload the indicators your honeypots see and download the shared feed. Email info@forewarned.io to request them. After a change, run `docker compose up -d mellis`.
+
 | Env Var Name | Value | Description |
 | ------------ | ------------- | ------------ |
-| CIF_ENABLED | false | Set to true if honeypot events are to be sent to the common STINGAR CIF. |
-| CIF_HOST | | Name of the server that hosts the common STINGAR CIF. |
-| CIF_TOKEN |  Key that you must use to communicate with the STINGAR CIF. |
-| CIF_PROVIDER | |
-| CIF_DEFAULT | yellow ||
-| CIF_CONFIDENCE | 9 ||
-| CIF_TAGS | honeypots ||
-| CIF_GROUP | everyone | |
+| CIF_HOST | | Address of the shared feed, provided by Forewarned |
+| CIF_TOKEN | | Token for your site, provided by Forewarned |
+| IGNORE_CIDR | | Optional. Address ranges that are never uploaded, separated by commas |
 
 <h5>Docker repository settings</h5>
 
