@@ -50,7 +50,7 @@ In-app automated updates are **not supported** on Podman admin installs in v2.4.
 ./scripts/compose.sh up -d
 ```
 
-See the [User Guide upgrading page](https://stingarv2-user.readthedocs.io/en/latest/upgrading.html) for details.
+See [Upgrading](../upgrade.md) for details.
 
 # Docker on RHEL instead of Podman
 

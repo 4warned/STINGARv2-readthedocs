@@ -3,7 +3,7 @@ Upgrading STINGAR v2 Platform
 
 ## STINGARv2 Updates
 
-Forewarned provides updates as minor release versions (e.g. 2.3, 2.4, ...). See the [User Guide upgrading page](https://stingarv2-user.readthedocs.io/en/latest/upgrading.html) for in-app automated updates on Docker admin servers.
+Forewarned provides updates as minor release versions (e.g. 2.3, 2.4, ...). See the User Guide on your STINGAR server (`https://<your-server>/docs/upgrading/`) for in-app automated updates on Docker admin servers.
 
 ### Podman admin servers (RHEL)
 

@@ -1,7 +1,7 @@
 Container Runtime: Docker and Podman (Admin Server)
 =========
 
-STINGAR v2.4 selects the container runtime on your **admin server** based on operating system, matching honeypot host behavior documented in the [User Guide](https://stingarv2-user.readthedocs.io/en/latest/container_runtime.html).
+STINGAR v2.4 selects the container runtime on your **admin server** based on operating system, matching honeypot host behavior documented in the User Guide on your STINGAR server (`https://<your-server>/docs/container_runtime/`).
 
 | Host OS family | Example distributions | Runtime | Launch command |
 |----------------|----------------------|---------|----------------|
@@ -12,7 +12,7 @@ The quickstart repository automates installation via `scripts/install_prerequisi
 
 ## Ubuntu LTS compatibility
 
-Supported Ubuntu LTS releases for the **admin server**: **22.04**, **24.04**, and **26.04**. The quickstart `install_prerequisites.sh` detects `ID=ubuntu` and configures the Docker CE repository for your release codename (including 26.04). On Ubuntu 26.04, where the default system Python may be 3.14, honeypot deployment from the UI uses Langstroth v2.4+ to bootstrap a compatible Python interpreter on remote honeypot hosts — see the [User Guide](https://stingarv2-user.readthedocs.io/en/latest/container_runtime.html).
+Supported Ubuntu LTS releases for the **admin server**: **22.04**, **24.04**, and **26.04**. The quickstart `install_prerequisites.sh` detects `ID=ubuntu` and configures the Docker CE repository for your release codename (including 26.04). On Ubuntu 26.04, where the default system Python may be 3.14, honeypot deployment from the UI uses Langstroth v2.4+ to bootstrap a compatible Python interpreter on remote honeypot hosts — see the User Guide on your STINGAR server.
 
 ## RHEL 8 and RHEL 9 compatibility (tested)
 
@@ -52,4 +52,4 @@ Set `CONTAINER_RUNTIME=docker` or `CONTAINER_RUNTIME=podman` before running the 
 
 ## Honeypot hosts
 
-Remote honeypot VMs use the same OS-based runtime selection during deployment from the STINGAR UI. See the User Guide [Container Runtime](https://stingarv2-user.readthedocs.io/en/latest/container_runtime.html) page for honeypot-side commands.
+Remote honeypot VMs use the same OS-based runtime selection during deployment from the STINGAR UI. See the Container Runtime page of the User Guide on your STINGAR server for honeypot-side commands.
