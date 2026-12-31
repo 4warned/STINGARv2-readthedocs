@@ -164,6 +164,15 @@ location /feeds/ {
 The `location = /api/v2/indicators` block keeps scripts written for v2.4 working.
 Without it, they fail with a 401 error.
 
+mellis also publishes the feed files on port 9000, so firewalls that read
+`http://<your-server>:9000/<filename>` from the older `chn-intel-feeds` container
+keep working. Only one container can use the port: remove `chn-intel-feeds` from
+`docker-compose.yml` and run `./scripts/compose.sh up -d --remove-orphans`, or
+mellis will not start. The new lists start empty and fill as honeypot events and
+feeds arrive. Port 9000 has no TLS or sign-in, so allow it only from the
+devices that need it. If they all use `https://<your-server>/feeds/`, delete the
+`ports` lines from the `mellis` service.
+
 Scripts that call the mellis API with `?api_key=` must send the key in the
 `Authorization: STINGAR-TOKEN <key>` header for create, update and delete
 requests from v2.5. Read-only feed downloads (GET) can still use `?api_key=`.

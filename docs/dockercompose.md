@@ -75,6 +75,10 @@ services:
       ELASTICSEARCH_PORT: "9200"
     volumes:
       - mellis_data:/data:z
+    # Firewall lists without TLS or a sign-in. Limit this port to the devices that
+    # read them, or delete it if they all use https://<server>/feeds/.
+    ports:
+      - "9000:9000"
     depends_on:
       elasticsearch:
         condition: service_healthy
